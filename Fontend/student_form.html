@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <title>แบบสอบถามความพึงพอใจหลักสูตร วศ.บ.วิศวกรรมคอมพิวเตอร์</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sarabun&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="survey.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      .rating-scale {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 10px;
+        margin-bottom: 15px;
+        text-align: center;
+        border: 1px solid #eee;
+        padding: 10px 0;
+        border-radius: 5px;
+      }
+      .rating-scale > div {
+        flex: 1;
+        padding: 0 5px;
+      }
+      .rating-scale input[type="radio"] {
+        display: none;
+      }
+
+      /* Base Icon Colors */
+      .rating-scale .fa-solid {
+        color: #ccc;
+      }
+
+      /* Hover and Checked states for rating scale */
+      .rating-scale input[type="radio"]:hover + .rating-label i {
+        transform: scale(1.2);
+      }
+      /* ส่วนของ CSS ที่กำหนดให้ */
+      .rating-scale input[type="radio"]:hover + .rating-label i {
+        transform: scale(1.2);
+      }
+      input[type="radio"]:checked + .rating-label .fa-face-grin-stars {
+        color: #4caf50;
+      }
+      input[type="radio"]:checked + .rating-label .fa-face-smile {
+        color: #8bc34a;
+      }
+      input[type="radio"]:checked + .rating-label .fa-face-meh {
+        color: #ffc107;
+      }
+      input[type="radio"]:checked + .rating-label .fa-face-frown {
+        color: #ff9800;
+      }
+      input[type="radio"]:checked + .rating-label .fa-face-sad-tear {
+        color: #f44336;
+      }
+
+      /* CSS เพิ่มเติมสำหรับการแสดงข้อความขอบคุณ */
+      .thank-you-message {
+        text-align: center;
+        margin-top: 50px;
+        padding: 30px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background-color: #f9f9f9;
+      }
+      .thank-you-message h2 {
+        color: #007bff;
+      }
+      .center-screen {
+        display: flex;
+        justify-content: center; /* จัดกลางแนวนอน */
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>แบบสอบถามความพึงพอใจหลักสูตร วศ.บ.วิศวกรรมคอมพิวเตอร์</h1>
+      <p>มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา ตาก</p>
+      <form
+        id="surveyForm"
+        action="../api-DB/submit_std.php"
+        method="POST"
+        onsubmit="return validateForm()"
+      >
+        <div class="section">
+          <div class="center-screen">
+            <h2>ตอนที่ 1: ข้อมูลทั่วไป</h2>
+          </div>
+          <label>เพศ:</label>
+          <div id="gender-options">
+            <label
+              ><input type="radio" name="gender" value="ชาย" required />
+              ชาย</label
+            >
+            <label
+              ><input type="radio" name="gender" value="หญิง" /> หญิง</label
+            >
+            <label
+              ><input type="radio" name="gender" value="อื่น ๆ" /> อื่น ๆ</label
+            >
+          </div>
+          <label>ระดับการศึกษา:</label>
+          <select id="education" name="education" required>
+            <option value="">-- กรุณาเลือก --</option>
+            <option>ปวช.</option>
+            <option>ปวส.</option>
+            <option>ม.6</option>
+            <option>อื่น ๆ</option>
+          </select>
+          <label>สถานศึกษาเดิม:</label>
+          <input
+            type="text"
+            id="school"
+            name="school"
+            placeholder="เช่น โรงเรียนผดุงปัญญา"
+            required
+          />
+          <label>จังหวัดที่อาศัยอยู่:</label>
+          <input
+            type="text"
+            id="province"
+            name="province"
+            list="provinceList"
+            required
+          />
+          <datalist id="provinceList">
+            <option value="กรุงเทพมหานคร"></option>
+            <option value="กระบี่"></option>
+            <option value="กาญจนบุรี"></option>
+            <option value="กาฬสินธุ์"></option>
+            <option value="กำแพงเพชร"></option>
+            <option value="ขอนแก่น"></option>
+            <option value="จันทบุรี"></option>
+            <option value="ฉะเชิงเทเทรา"></option>
+            <option value="ชลบุรี"></option>
+            <option value="ชัยนาท"></option>
+            <option value="ชัยภูมิ"></option>
+            <option value="ชุมพร"></option>
+            <option value="เชียงราย"></option>
+            <option value="เชียงใหม่"></option>
+            <option value="ตรัง"></option>
+            <option value="ตราด"></option>
+            <option value="ตาก"></option>
+            <option value="นครนายก"></option>
+            <option value="นครปฐม"></option>
+            <option value="นครพนม"></option>
+            <option value="นครราชสีมา"></option>
+            <option value="นครศรีธรรมราช"></option>
+            <option value="นครสวรรค์"></option>
+            <option value="นนทบุรี"></option>
+            <option value="นราธิวาส"></option>
+            <option value="น่าน"></option>
+            <option value="บึงกาฬ"></option>
+            <option value="บุรีรัมย์"></option>
+            <option value="ปทุมธานี"></option>
+            <option value="ประจวบคีรีขันธ์"></option>
+            <option value="ปราจีนบุรี"></option>
+            <option value="ปัตตานี"></option>
+            <option value="พระนครศรีอยุธยา"></option>
+            <option value="พะเยา"></option>
+            <option value="พังงา"></option>
+            <option value="พัทลุง"></option>
+            <option value="พิจิตร"></option>
+            <option value="พิษณุโลก"></option>
+            <option value="เพชรบุรี"></option>
+            <option value="เพชรบูรณ์"></option>
+            <option value="แพร่"></option>
+            <option value="ภูเก็ต"></option>
+            <option value="มหาสารคาม"></option>
+            <option value="มุกดาหาร"></option>
+            <option value="แม่ฮ่องสอน"></option>
+            <option value="ยโสธร"></option>
+            <option value="ยะลา"></option>
+            <option value="ร้อยเอ็ด"></option>
+            <option value="ระนอง"></option>
+            <option value="ระยอง"></option>
+            <option value="ราชบุรี"></option>
+            <option value="ลพบุรี"></option>
+            <option value="ลำปาง"></option>
+            <option value="ลำพูน"></option>
+            <option value="เลย"></option>
+            <option value="ศรีสะเกษ"></option>
+            <option value="สกลนคร"></option>
+            <option value="สงขลา"></option>
+            <option value="สตูล"></option>
+            <option value="สมุทรปราการ"></option>
+            <option value="สมุทรสงคราม"></option>
+            <option value="สมุทรสาคร"></option>
+            <option value="สระแก้ว"></option>
+            <option value="สระบุรี"></option>
+            <option value="สิงห์บุรี"></option>
+            <option value="สุโขทัย"></option>
+            <option value="สุพรรณบุรี"></option>
+            <option value="สุราษฎร์ธานี"></option>
+            <option value="สุรินทร์"></option>
+            <option value="หนองคาย"></option>
+            <option value="หนองบัวลำภู"></option>
+            <option value="อ่างทอง"></option>
+            <option value="อำนาจเจริญ"></option>
+            <option value="อุดรธานี"></option>
+            <option value="อุตรดิตถ์"></option>
+            <option value="อุทัยธานี"></option>
+            <option value="อุบลราชธานี"></option>
+          </datalist>
+        </div>
+        <div class="section">
+          <div class="center-screen">
+            <h2>ตอนที่ 2: ความพึงพอใจต่อคุณภาพหลักสูตร</h2>
+          </div>
+          <div class="center-screen">
+            <h3>ปัจจัยที่มีผลต่อการเลือกเรียนหลักสูตร</h3>
+          </div>
+          <div id="factor-rows"></div>
+          <div class="center-screen">
+            <h2>ความคาดหวังที่มีต่อหลักสูตร</h2>
+          </div>
+          <div id="expect-course-rows"></div>
+          <div class="center-screen">
+            <h2>ความคาดหวังที่มีต่ออาจารย์ผู้สอน</h2>
+          </div>
+          <div id="expect-teacher-rows"></div>
+          <div class="center-screen">
+            <h2>ความคาดหวังต่อการให้บริการทางการศึกษา</h2>
+          </div>
+          <div id="expect-service-rows"></div>
+          <div class="center-screen">
+            <h2>ความคาดหวังด้านทักษะที่จะได้รับ</h2>
+          </div>
+          <div id="expect-skill-rows"></div>
+          <div class="center-screen">
+            <h2>ความคาดหวังด้านการศึกษาต่อ/ได้งานทำ</h2>
+          </div>
+          <div id="expect-career-rows"></div>
+          <div class="center-screen">
+            <h2>ตอนที่ 3 ความคาดหวังเพิ่มเติมนอกเหนือจากที่ปรากฎข้างต้น</h2>
+          </div>
+          <label for="expectation">โปรดระบุความคาดหวังของคุณต่อหลักสูตร:</label>
+          <textarea id="expectation" name="expectation" rows="4"></textarea>
+        </div>
+        <button type="submit" class="submit-btn">ส่งแบบสอบถาม</button>
+      </form>
+      <div id="thankYouMessage" class="thank-you-message" style="display: none">
+        <h2>🙏 ขอขอบคุณ</h2>
+        <p>
+          ขอขอบคุณที่สละเวลาในการตอบแบบสอบถาม<br />
+          ความคิดเห็นของท่านมีคุณค่าในการพัฒนาหลักสูตรวิศวกรรมคอมพิวเตอร์
+        </p>
+      </div>
+    </div>
+    <script>
+      // สร้างรายการคำถามและ render อัตโนมัติ
+      const ratingGroups = [
+        {
+          id: "factor-rows",
+          name: "factor",
+          title: "ปัจจัยที่มีผลต่อการเลือกเรียนหลักสูตร",
+          items: [
+            "ชื่อเสียงของมหาวิทยาลัย",
+            "ที่ตั้งของมหาวิทยาลัย",
+            "การประชาสัมพันธ์จากมหาวิทยาลัย คณะ หลักสูตร",
+            "หลักสูตรมีความทันสมัย",
+            "การจัดการเรียนการสอนได้มาตรฐาน",
+            "จำนวนผู้สำเร็จการศึกษาได้งานทำสูง",
+            "ค่าใช้จ่ายในการศึกษามีความเหมาะสม",
+            "การให้โควตา",
+            "มีบุคคลที่ประทับใจ (Idol) เป็นศิษย์เก่า",
+            "ได้รับคำแนะนำจากผู้ปกครอง/เพื่อน/รุ่นพี่/ครูแนะแนว",
+          ],
+        },
+        {
+          id: "expect-course-rows",
+          name: "course",
+          title: "ความคาดหวังที่มีต่อหลักสูตร",
+          items: [
+            "หลักสูตรมีความสอดคล้องกับความต้องการของตลาดแรงงาน",
+            "มีกิจกรรมเสริมหลักสูตรฯ ที่เป็นประโยชน์ต่อนักศึกษา",
+            "มีกิจกรรมการเรียนการสอนที่ส่งเสริมนักศึกษาด้านคุณธรรมจริยธรรม และทักษะที่จำเป็นต่อการเรียนรู้",
+          ],
+        },
+        {
+          id: "expect-teacher-rows",
+          name: "teacher",
+          title: "ความคาดหวังที่มีต่ออาจารย์ผู้สอน",
+          items: [
+            "อาจารย์มีประสบการณ์ ความรู้ในเนื้อหาวิชาที่สอนเป็นอย่างดี",
+            "สามารถถ่ายทอดความรู้ และใช้สื่ออุปกรณ์การสอนได้อย่างเหมาะสม",
+            "อาจารย์เน้นการเรียนการสอนที่ให้นักศึกษาได้ฝึกปฏิบัติจริง",
+          ],
+        },
+        {
+          id: "expect-service-rows",
+          name: "service",
+          title: "ความคาดหวังต่อการให้บริการทางการศึกษา",
+          items: [
+            "มีอาคารเรียน ห้องเรียน ห้องปฏิบัติการ เพียงพอ",
+            "มีสภาพแวดล้อม อาคารสถานที่ ที่เหมาะสมต่อการเรียนรู้",
+            "มีเครื่องคอมพิวเตอร์ที่ใช้ในการจัดการเรียนการสอนและการสืบค้นข้อมูลได้อย่างทั่วถึงและมีประสิทธิภาพ",
+            "การให้บริการระบบเครือข่ายอินเทอร์เน็ตและระบบ Wi-Fi ได้อย่างทั่วถึงและมีประสิทธิภาพ",
+            "ความทันสมัยของอุปกรณ์ในห้องปฏิบัติการ",
+          ],
+        },
+        {
+          id: "expect-skill-rows",
+          name: "skill",
+          title: "ความคาดหวังด้านทักษะที่จะได้รับ",
+          items: [
+            "การเขียนโปรแกรม (Programming)",
+            "ปัญญาประดิษฐ์และการเรียนรู้ของเครื่อง (Artificial Intelligence and Machine Learning)",
+            "วิทยาการข้อมูลและการวิเคราะห์ข้อมูล (Data Science and Data Analytics)",
+            "การสร้างและดูแลระบบเครือข่ายคอมพิวเตอร์",
+            "การพัฒนาและควบคุมอุปกรณ์ IoT",
+            "การแก้ปัญหาอย่างเป็นระบบ",
+            "การทำงานเป็นทีม",
+            "การสื่อสารและการนำเสนอ",
+          ],
+        },
+        {
+          id: "expect-career-rows",
+          name: "career",
+          title: "ความคาดหวังด้านการศึกษาต่อ/ได้งานทำ",
+          items: [
+            "ต้องการศึกษาต่อในระดับที่สูงขึ้น",
+            "ต้องการทำงานในหน่วยงานของรัฐ",
+            "ต้องการทำงานในหน่วยงานของเอกชน",
+          ],
+        },
+      ];
+
+      function renderRatingRows() {
+        ratingGroups.forEach((group) => {
+          const container = document.getElementById(group.id);
+          group.items.forEach((text, i) => {
+            // เพิ่ม data-question-text เพื่อใช้ในการ validate ให้ชัดเจนขึ้น
+            container.innerHTML += `
+            <div class="rating-row" data-question-text="${text}">
+              <span>${text}</span>
+              <div class="rating-scale">
+                ${[5, 4, 3, 2, 1]
+                  .map((val) => {
+                    const ratingName = group.name + (i + 1);
+                    const ratingId = `${ratingName}_${val}`;
+                    const ratingLabel = [
+                      "มากที่สุด",
+                      "มาก",
+                      "ปานกลาง",
+                      "น้อย",
+                      "น้อยที่สุด",
+                    ][5 - val];
+                    const ratingIcon = [
+                      "grin-stars",
+                      "smile",
+                      "meh",
+                      "frown",
+                      "sad-tear",
+                    ][5 - val];
+                    return `
+                    <div>
+                      <input type="radio" id="${ratingId}" name="${ratingName}" value="${val}" required />
+                      <label for="${ratingId}" class="rating-label" title="${ratingLabel}">
+                        <i class="fa-solid fa-face-${ratingIcon} fa-2x"></i><br />${ratingLabel}
+                      </label>
+                    </div>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          `;
+          });
+        });
+      }
+      renderRatingRows();
+
+      // ฟังก์ชันสำหรับตรวจสอบความถูกต้องของฟอร์ม
+      function validateForm() {
+        const requiredInputs = [
+          { id: "education", name: "ระดับการศึกษา" },
+          { id: "school", name: "สถานศึกษาเดิม" },
+          { id: "province", name: "จังหวัดที่อาศัยอยู่" },
+          // ใช้ name แทน id สำหรับ textarea
+          {
+            name: "expectation",
+            name: "ความคาดหวังเพิ่มเติมนอกเหนือจากที่ปรากฎข้างต้น",
+          },
+        ];
+
+        // 1. ตรวจสอบเพศ
+        if (!document.querySelector('input[name="gender"]:checked')) {
+          alert("กรุณาเลือกเพศในตอนที่ 1");
+          document.querySelector('input[name="gender"]').focus();
+          return false;
+        }
+
+        // 2. ตรวจสอบข้อมูลทั่วไป (select, input, textarea)
+        for (let field of requiredInputs) {
+          let el =
+            document.getElementById(field.id) ||
+            document.getElementsByName(field.name)[0]; // หาจาก id หรือ name
+          if (el && !el.value.trim()) {
+            alert(`กรุณากรอก/เลือกข้อมูล: ${field.name} ในตอนที่ 1 หรือ 3`);
+            el.focus();
+            return false;
+          }
+        }
+
+        // 3. ตรวจสอบข้อคำถามแบบให้คะแนน (Radio Group)
+        for (let group of ratingGroups) {
+          for (let i = 1; i <= group.items.length; i++) {
+            const ratingName = group.name + i;
+            // ตรวจสอบว่ามี radio button ในกลุ่มนี้ถูกเลือกหรือไม่
+            if (
+              !document.querySelector(`input[name="${ratingName}"]:checked`)
+            ) {
+              const questionText = group.items[i - 1];
+              alert(`กรุณาให้คะแนน: ${group.title} - "${questionText}"`);
+
+              // หาตำแหน่งของคำถามเพื่อ scroll ไปแสดงผล
+              const rowElement = document.querySelector(
+                `#${group.id} > .rating-row:nth-child(${i})`
+              );
+              if (rowElement) {
+                rowElement.scrollIntoView({
+                  behavior: "smooth",
+                  block: "center",
+                });
+              }
+              return false;
+            }
+          }
+        }
+
+        // หากผ่านการตรวจสอบทั้งหมด
+
+        // *** ในกรณีที่มีการส่งข้อมูลไปยังเซิร์ฟเวอร์จริง, ฟังก์ชัน collectFormData() จะถูกใช้เพื่อเตรียมข้อมูล
+        // const formData = collectFormData();
+        // console.log("Form Data to be sent:", formData);
+        // alert("แบบสอบถามพร้อมส่ง!"); // เปลี่ยนเป็นโค้ด AJAX หรือ fetch API สำหรับส่งข้อมูลจริง
+
+        // หากผ่านการตรวจสอบทั้งหมด ให้ส่งฟอร์มไปที่ PHP
+        alert("กำลังส่งข้อมูล..."); // อาจจะมีข้อความแจ้งผู้ใช้
+        return true; // สำคัญมาก: อนุญาตให้ฟอร์มถูกส่ง
+      }
+
+      // ฟังก์ชันเสริม: สำหรับรวบรวมข้อมูลทั้งหมดในฟอร์ม (ถ้าต้องการดูว่าข้อมูลอะไรถูกเลือกบ้าง)
+      function collectFormData() {
+        const formData = {};
+        const form = document.getElementById("surveyForm");
+
+        // ข้อมูลพื้นฐาน
+        formData.gender = form.querySelector(
+          'input[name="gender"]:checked'
+        )?.value;
+        formData.education = form.elements["education"].value;
+        formData.school = form.elements["school"].value;
+        formData.province = form.elements["province"].value;
+        formData.expectation = form.elements["expectation"].value;
+
+        // ข้อมูล Rating
+        formData.ratings = {};
+        ratingGroups.forEach((group) => {
+          group.items.forEach((text, i) => {
+            const name = group.name + (i + 1);
+            const rating = form.querySelector(
+              `input[name="${name}"]:checked`
+            )?.value;
+            formData.ratings[`${group.name}_${i + 1}`] = {
+              question: text,
+              score: rating,
+            };
+          });
+        });
+        return formData;
+      }
+    </script>
+  </body>
+</html>

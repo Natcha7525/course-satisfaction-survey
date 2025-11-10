@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <title>แบบสอบถามความพึงพอใจหลักสูตร วศ.บ.วิศวกรรมคอมพิวเตอร์</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="survey.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        /* --- Options Layout (Radio & Checkbox) --- */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+        }
+        .options-grid label {
+            display: flex;
+            align-items: center;
+        }
+        .options-grid input {
+            margin-right: 10px;
+        }
+        .other-input-wrapper {
+            display: none; /* Hide by default */
+            margin-top: 10px;
+        }
+        .other-input-wrapper input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        /* NEW: Styling for nested radio options for work detail */
+        #work-detail-wrapper {
+            display: none; /* Work detail wrapper is hidden by default, shown when 'ทำงาน' is selected */
+            margin-top: 15px;
+            padding: 15px;
+            border: 1px dashed #ccc;
+            border-radius: 5px;
+        }
+        #work-detail-wrapper .question-label {
+            font-weight: normal;
+        }
+        #work-detail-other-input {
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* --- Rating Scale Styling --- */
+        .rating-row { margin-bottom: 15px; }
+        .rating-row > span { display: block; margin-bottom: 5px; font-weight: 500;}
+        .rating-scale {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            border: 1px solid #eee;
+            padding: 10px 0;
+            border-radius: 5px;
+        }
+        .rating-scale > div { flex: 1; padding: 0 5px; }
+        .rating-scale input[type="radio"] { display: none; }
+        .rating-label { cursor: pointer; }
+        .rating-scale .fa-solid { color: #ccc; transition: transform 0.2s; }
+        .rating-scale input[type="radio"]:hover + .rating-label i { transform: scale(1.2); }
+        input[type="radio"]:checked + .rating-label .fa-face-grin-stars { color: #4caf50; }
+        input[type="radio"]:checked + .rating-label .fa-face-smile { color: #8bc34a; }
+        input[type="radio"]:checked + .rating-label .fa-face-meh { color: #ffc107; }
+        input[type="radio"]:checked + .rating-label .fa-face-frown { color: #ff9800; }
+        input[type="radio"]:checked + .rating-label .fa-face-sad-tear { color: #f44336; }
+
+        /* --- Button and Textarea --- */
+        textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        .submit-btn {
+            display: block; width: 100%; padding: 12px;
+            background-color: #007bff; color: white; border: none;
+            border-radius: 5px; cursor: pointer; font-size: 1.1em;
+            transition: background-color 0.3s;
+        }
+        .submit-btn:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>แบบสอบถามความพึงพอใจหลักสูตร วศ.บ.วิศวกรรมคอมพิวเตอร์</h1>
+    <p style="text-align: center;">มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา ตาก</p>
+
+    <form id="surveyForm" action="../api-DB/submit_alumni.php" method="POST" onsubmit="return validateForm()">
+        
+        <div class="section">
+            <h2>ตอนที่ 1: ข้อมูลทั่วไป</h2>
+            <div class="question-group">
+                <label class="question-label">เพศ:</label>
+                <div class="options-grid">
+                    <label><input type="radio" name="gender" value="ชาย" required> ชาย</label>
+                    <label><input type="radio" name="gender" value="หญิง"> หญิง</label>
+                    <label><input type="radio" name="gender" value="เพศทางเลือก"> เพศทางเลือก</label>
+                </div>
+            </div>
+            <div class="question-group">
+                <label class="question-label">ช่วงอายุ:</label>
+                <div class="options-grid">
+                    <label><input type="radio" name="age_group" value="น้อยกว่า หรือเท่ากับ 25 ปี" required> น้อยกว่า หรือเท่ากับ 25 ปี</label>
+                    <label><input type="radio" name="age_group" value="25–30 ปี"> 25 – 30 ปี</label>
+                    <label><input type="radio" name="age_group" value="31–35 ปี"> 31 – 35 ปี</label>
+                    <label><input type="radio" name="age_group" value="มากกว่า 35 ปี"> มากกว่า 35 ปี</label>
+                </div>
+            </div>
+            <div class="question-group">
+                <label class="question-label">การทำงานในปัจจุบัน:</label>
+                <div class="options-grid">
+                    <label><input type="radio" name="current_work_status" value="ว่างงาน" required> ว่างงาน</label>
+                    <label><input type="radio" name="current_work_status" value="ศึกษาต่อ"> ศึกษาต่อในระดับที่สูงขึ้น</label>
+                    <label><input type="radio" name="current_work_status" value="ทำงาน" id="status-employed"> ทำงาน</label>
+                </div>
+                <div id="work-detail-wrapper">
+                    <label class="question-label">ประเภทงาน:</label>
+                    <div class="options-grid">
+                        <label><input type="radio" name="work_type" value="เจ้าของธุรกิจ / ธุรกิจส่วนตัว" id="work-type-owner"> เจ้าของธุรกิจ / ธุรกิจส่วนตัว</label>
+                        <label><input type="radio" name="work_type" value="รับราชการ / พนักงานราชการ"> รับราชการ / พนักงานราชการ</label>
+                        <label><input type="radio" name="work_type" value="พนักงานบริษัทเอกชน"> พนักงานบริษัทเอกชน</label>
+                        <label><input type="radio" name="work_type" value="พนักงานรัฐวิสาหกิจ"> พนักงานรัฐวิสาหกิจ</label>
+                        <label><input type="radio" name="work_type" value="อื่นๆ" id="work-type-other"> อื่น ๆ</label>
+                    </div>
+                    <div class="other-input-wrapper" id="work-detail-other-input">
+                        <input type="text" id="work_detail_other_text" name="work_detail_other_text" placeholder="โปรดระบุประเภทงานอื่น ๆ">
+                    </div>
+                </div>
+                </div>
+        </div>
+
+        <div class="section">
+            <h2>ตอนที่ 2: ความพึงพอใจต่อคุณภาพหลักสูตร</h2>
+            <h3>ด้านหลักสูตร</h3>
+            <div id="factor-rows"></div>
+            <h3>ด้านอาจารย์ผู้สอน</h3>
+            <div id="expect-course-rows"></div>
+            <h3>ด้านสภาพแวดล้อมการเรียนรู้</h3>
+            <div id="expect-service-rows"></div>
+        </div>
+        
+        <div class="section">
+            <h2>ตอนที่ 3: ทักษะเพิ่มเติมสำหรับหลักสูตร</h2>
+            <div class="question-group">
+                <label class="question-label">1. ท่านคิดว่าควรเพิ่มหรือเน้นทักษะด้านใดบ้าง (ตอบได้มากกว่า 1 ข้อ):</label>
+                <div class="options-grid">
+                    <label><input type="checkbox" name="soft_skills[]" value="ทักษะภาษาต่างประเทศ"> ทักษะภาษาต่างประเทศ</label>
+                    <label><input type="checkbox" name="soft_skills[]" value="ความเป็นผู้นำ"> ความเป็นผู้นำ</label>
+                    <label><input type="checkbox" name="soft_skills[]" value="ทักษะการวิเคราะห์และแก้ปัญหา"> ทักษะการวิเคราะห์และแก้ปัญหา</label>
+                    <label><input type="checkbox" name="soft_skills[]" value="การมีมนุษยสัมพันธ์/ทำงานเป็นทีม"> ทำงานเป็นทีม</label>
+                    <label><input type="checkbox" name="soft_skills[]" value="other" id="soft_skills_other_checkbox"> อื่น ๆ</label>
+                </div>
+                <div class="other-input-wrapper" id="soft_skills_other_wrapper">
+                    <input type="text" name="soft_skills_other_text" placeholder="โปรดระบุทักษะอื่น ๆ">
+                </div>
+            </div>
+
+            <div class="question-group">
+                <label class="question-label">2. ท่านคิดว่าบัณฑิตควรมีความรู้ (Knowledge) เรื่องใดบ้าง (ตอบได้มากกว่า 1 ข้อ):</label>
+                <div class="options-grid">
+                    <label><input type="checkbox" name="knowledge_skills[]" value="Computer Architecture"> สถาปัตยกรรมคอมพิวเตอร์</label>
+                    <label><input type="checkbox" name="knowledge_skills[]" value="Operating Systems"> ระบบปฏิบัติการ</label>
+                    <label><input type="checkbox" name="knowledge_skills[]" value="Software Development"> การพัฒนาซอฟต์แวร์</label>
+                    <label><input type="checkbox" name="knowledge_skills[]" value="Database Systems"> ระบบฐานข้อมูล</label>
+                    <label><input type="checkbox" name="knowledge_skills[]" value="Computer Networks"> เครือข่ายคอมพิวเตอร์</label>
+                    <label><input type="checkbox" name="knowledge_skills[]" value="Cybersecurity"> ความปลอดภัยทางไซเบอร์</label>
+                    <label><input type="checkbox" name="knowledge_skills[]" value="ML and AI"> การเรียนรู้ของเครื่องและ AI</label>
+                    <label><input type="checkbox" name="knowledge_skills[]" value="Embedded Systems"> ระบบฝังตัว</label>
+                    <label><input type="checkbox" name="knowledge_skills[]" value="Cloud Computing"> การประมวลผลบนคลาวด์</label>
+                    <label><input type="checkbox" name="knowledge_skills[]" value="other" id="knowledge_skills_other_checkbox"> อื่น ๆ</label>
+                </div>
+                <div class="other-input-wrapper" id="knowledge_skills_other_wrapper">
+                    <input type="text" name="knowledge_skills_other_text" placeholder="โปรดระบุความรู้อื่น ๆ">
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>ตอนที่ 4: ข้อคิดเห็นหรือข้อเสนอแนะเพิ่มเติม</h2>
+            <textarea id="additional_expectation" name="additional_expectation" rows="4" placeholder="โปรดระบุความคิดเห็นและข้อเสนอแนะเพิ่มเติม"></textarea>
+        </div>
+        
+        <button type="submit" class="submit-btn">ส่งแบบสอบถาม</button>
+    </form>
+</div>
+
+<script>
+    // --- Data for Rendering Rating Questions ---
+    const ratingGroups = [
+      {
+        id: "factor-rows", name: "factor", title: "ด้านหลักสูตร",
+        items: [ "ความทันสมัยของเนื้อหารายวิชา", "เนื้อหาวิชาที่เรียนตรงกับความต้องการของตลาดแรงงาน", "โครงสร้างหลักสูตรสามารถศึกษาให้จบได้ภายในระยะเวลาที่กำหนด", "ความทันสมัยของเทคโนโลยีและเครื่องมือที่ใช้ในการเรียนการสอน", "เมื่อสำเร็จการศึกษาสามารถบูรณาการความรู้ทางทฤษฎีและปฏิบัติ", "หลักสูตรมีส่วนช่วยพัฒนา/ขัดเกลาให้ท่านเป็นคนดี มีคุณธรรม มีวินัย และมีความรับผิดชอบ", "หลักสูตรยังเป็นที่ต้องการของตลาดแรงงาน" ]
+      },
+      {
+        id: "expect-course-rows", name: "teacher", title: "ด้านอาจารย์ผู้สอน",
+        items: [ "อาจารย์เน้นการเรียนการสอนที่ให้นักศึกษาได้ฝึกปฏิบัติจริง", "อาจารย์มีประสบการณ์ ความรู้ในเนื้อหาวิชาที่สอนเป็นอย่างดี สามารถถ่ายทอดความรู้ให้แก่ผู้เรียน", "มีจรรยาบรรณในวิชาชีพ และการมีบุคลิกภาพเป็นแบบอย่างแก่นักศึกษา", "อาจารย์ให้คำปรึกษาด้านวิชาการและการพัฒนาบัณฑิตศึกษาได้อย่างเหมาะสม" ]
+      },
+      {
+        id: "expect-service-rows", name: "service", title: "ด้านสภาพแวดล้อมการเรียนรู้",
+        items: [ "ห้องเรียนมีอุปกรณ์เหมาะสม เอื้อต่อการเรียนรู้ และเพียงพอต่อการเรียน", "ห้องปฏิบัติการมีอุปกรณ์เหมาะสม เอื้อต่อการเรียนรู้ และเพียงพอต่อการเรียน", "ระบบบริการสารสนเทศเหมาะสม เอื้อต่อการเรียนรู้" ]
+      }
+    ];
+
+    function renderRatingRows() {
+      ratingGroups.forEach((group) => {
+        const container = document.getElementById(group.id);
+        if (!container) return;
+        group.items.forEach((text, i) => {
+          container.innerHTML += `
+            <div class="rating-row">
+              <span>${i + 1}. ${text}</span>
+              <div class="rating-scale">
+                ${[5, 4, 3, 2, 1].map((val) => {
+                    const ratingName = `${group.name}_${i + 1}`;
+                    const ratingId = `${ratingName}_${val}`;
+                    const labels = ["มากที่สุด", "มาก", "ปานกลาง", "น้อย", "น้อยที่สุด"];
+                    const icons = ["grin-stars", "smile", "meh", "frown", "sad-tear"];
+                    return `
+                      <div>
+                        <input type="radio" id="${ratingId}" name="${ratingName}" value="${val}" required />
+                        <label for="${ratingId}" class="rating-label" title="${labels[5 - val]}">
+                          <i class="fa-solid fa-face-${icons[5 - val]} fa-2x"></i><br />${labels[5 - val]}
+                        </label>
+                      </div>
+                    `;
+                  }).join("")}
+              </div>
+            </div>
+          `;
+        });
+      });
+    }
+
+    // --- Setup Event Listeners after DOM is loaded ---
+    document.addEventListener('DOMContentLoaded', () => {
+        renderRatingRows(); // Render rating questions
+
+        // --- Logic for "การทำงานในปัจจุบัน" radio button ---
+        const workStatusRadios = document.querySelectorAll('input[name="current_work_status"]');
+        const workDetailWrapper = document.getElementById('work-detail-wrapper');
+        const workTypeRadios = document.querySelectorAll('input[name="work_type"]');
+        const workDetailOtherInputWrapper = document.getElementById('work-detail-other-input');
+        const workDetailOtherTextInput = document.getElementById('work_detail_other_text');
+
+        // 1. Show/Hide Work Detail (ประเภทงาน) section
+        workStatusRadios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                const isEmployed = radio.id === 'status-employed' && radio.checked;
+                workDetailWrapper.style.display = isEmployed ? 'block' : 'none';
+                
+                // Reset sub-section when main status changes to non-working
+                if (!isEmployed) {
+                    workTypeRadios.forEach(typeRadio => typeRadio.checked = false);
+                    workDetailOtherInputWrapper.style.display = 'none';
+                    workDetailOtherTextInput.required = false;
+                    workDetailOtherTextInput.value = '';
+                }
+            });
+        });
+
+        // 2. Show/Hide "Other" text input within Work Detail
+        workTypeRadios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                const isOther = radio.id === 'work-type-other' && radio.checked;
+                workDetailOtherInputWrapper.style.display = isOther ? 'block' : 'none';
+                workDetailOtherTextInput.required = isOther;
+                if (!isOther) {
+                    workDetailOtherTextInput.value = '';
+                }
+            });
+        });
+
+
+        // Reusable function to set up "Other" checkbox logic (for soft and knowledge skills)
+        function setupOtherCheckbox(checkboxId, wrapperId, inputName) {
+            const checkbox = document.getElementById(checkboxId);
+            const wrapper = document.getElementById(wrapperId);
+            const textInput = wrapper.querySelector('input[type="text"]');
+            
+            if (checkbox) {
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        wrapper.style.display = 'block';
+                        textInput.required = true;
+                    } else {
+                        wrapper.style.display = 'none';
+                        textInput.required = false;
+                        textInput.value = '';
+                    }
+                });
+            }
+        }
+
+        // Setup for both "Other" sections
+        setupOtherCheckbox('soft_skills_other_checkbox', 'soft_skills_other_wrapper');
+        setupOtherCheckbox('knowledge_skills_other_checkbox', 'knowledge_skills_other_wrapper');
+    });
+
+    // --- Form Validation (UPDATED FOR NEW WORK TYPE LOGIC) ---
+    function validateForm() {
+        // 1. Validate Radio Groups (Gender, Age, Current Status)
+        const radioGroups = ['gender', 'age_group', 'current_work_status'];
+        for (const name of radioGroups) {
+            if (!document.querySelector(`input[name="${name}"]:checked`)) {
+                alert(`กรุณาเลือกข้อมูลในตอนที่ 1 (ข้อ: ${name})`);
+                document.querySelector(`input[name="${name}"]`).scrollIntoView({ behavior: "smooth", block: "center" });
+                return false;
+            }
+        }
+        
+        // 1.1 Validate Work Type if "ทำงาน" is checked
+        const statusEmployed = document.getElementById('status-employed');
+        if (statusEmployed.checked) {
+            // Check if any work_type radio is selected
+            if (!document.querySelector('input[name="work_type"]:checked')) {
+                alert("กรุณาเลือกประเภทงานในตอนที่ 1");
+                document.getElementById('work-type-owner').scrollIntoView({ behavior: "smooth", block: "center" });
+                return false;
+            }
+
+            // Check if "อื่นๆ" work type is selected but not filled
+            const workTypeOther = document.getElementById('work-type-other');
+            const workDetailOtherTextInput = document.getElementById('work_detail_other_text');
+            if (workTypeOther.checked && !workDetailOtherTextInput.value.trim()) {
+                alert("กรุณาระบุประเภทงานอื่น ๆ");
+                workDetailOtherTextInput.focus();
+                return false;
+            }
+        }
+        // Note: workDetailOtherTextInput.required is handled dynamically by JS listeners.
+
+        // 2. Validate Rating Questions
+        for (const group of ratingGroups) {
+            for (let i = 0; i < group.items.length; i++) {
+                const ratingName = `${group.name}_${i + 1}`;
+                if (!document.querySelector(`input[name="${ratingName}"]:checked`)) {
+                    alert(`กรุณาให้คะแนน: "${group.items[i]}"`);
+                    document.querySelector(`input[name="${ratingName}"]`).scrollIntoView({ behavior: "smooth", block: "center" });
+                    return false;
+                }
+            }
+        }
+        
+        // 3. Validate Checkbox Groups (ensure at least one is selected)
+        const checkboxGroups = ['soft_skills[]', 'knowledge_skills[]'];
+        for (const name of checkboxGroups) {
+            // Use querySelectorAll to count the number of checked checkboxes
+            const selectedItems = document.querySelectorAll(`input[name="${name}"]:checked`);
+            if (selectedItems.length === 0) {
+                alert(`กรุณาเลือกอย่างน้อย 1 รายการในตอนที่ 3`);
+                document.querySelector(`input[name="${name}"]`).scrollIntoView({ behavior: "smooth", block: "center" });
+                return false;
+            }
+        }
+
+        // 3.1 Validate "Other" textboxes if checked
+        const otherChecks = [
+            { checkboxId: 'soft_skills_other_checkbox', wrapperId: 'soft_skills_other_wrapper' },
+            { checkboxId: 'knowledge_skills_other_checkbox', wrapperId: 'knowledge_skills_other_wrapper' }
+        ];
+        for (const check of otherChecks) {
+            const checkbox = document.getElementById(check.checkboxId);
+            const textInput = document.querySelector(`#${check.wrapperId} input`);
+            // Check existence of checkbox element just in case
+            if (checkbox && checkbox.checked && !textInput.value.trim()) {
+                alert(`กรุณาระบุรายละเอียดในช่อง 'อื่น ๆ'`);
+                textInput.focus();
+                return false;
+            }
+        }
+
+        alert("กำลังส่งข้อมูล...");
+        return true; // Allow form submission
+    }
+</script>
+</body>
+</html>

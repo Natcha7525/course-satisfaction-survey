@@ -1,0 +1,252 @@
+/* ==================================
+   ==      GLOBAL & DEFAULTS       ==
+   ================================== */
+
+body {
+    font-family: 'Sarabun', sans-serif;
+    background-color: #f4f7f6;
+    color: #333;
+    margin: 0;
+    padding: 0; /* นำ padding ออกเพื่อให้ container จัดการแทน */
+}
+
+h1, h2 {
+    text-align: center;
+    margin-top: 0;
+}
+
+/* ==================================
+   ==     MAIN PAGE CONTAINER      ==
+   ================================== */
+
+/* ตัวครอบหลักของหน้าเว็บ กำหนดความกว้างสูงสุดที่นี่ */
+.dashboard-container {
+    max-width: 1200px;
+    margin: 0 auto; /* จัดให้อยู่กึ่งกลางจอ */
+    padding: 25px; /* เพิ่มระยะห่างรอบๆ เนื้อหา */
+}
+
+
+/* ==================================
+   ==      HEADER & NAVBAR         ==
+   ================================== */
+
+/* ส่วนหัวของ Dashboard */
+.header-intro {
+    text-align: center;
+    background: linear-gradient(90deg, #007bff, #0056b3); /* สีพื้นฐาน (นักเรียน) */
+    color: white;
+    padding: 25px 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.header-intro h1 {
+    margin: 0;
+    font-size: 2.2em;
+    color: white;
+}
+
+.header-intro p {
+    margin: 8px 0 0;
+    font-size: 1.15em;
+    color: #e8f2ff;
+}
+
+/* แถบเมนูนำทาง */
+.navbar {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.navbar a {
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.05em;
+    padding: 10px 20px;
+    border-radius: 25px;
+    background-color: #ffffff;
+    color: #0056b3; /* สีพื้นฐาน */
+    border: 2px solid #007bff; /* สีพื้นฐาน */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+.navbar a:hover {
+    background-color: #007bff; /* สีพื้นฐาน */
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3); /* สีพื้นฐาน */
+}
+
+
+/* ==================================
+   ==   GRID LAYOUT & CARDS        ==
+   ================================== */
+
+.grid-container {
+    display: grid;
+    /* ทำให้การ์ดปรับขนาดตามหน้าจออัตโนมัติ */
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 25px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    padding: 25px;
+}
+
+.full-width {
+    grid-column: 1 / -1; /* ทำให้การ์ดเต็มความกว้าง 1 แถว */
+}
+
+canvas {
+    max-height: 400px;
+    width: 100% !important;
+    height: auto !important;
+}
+
+/* ==================================
+   ==      SPECIALIZED CARDS       ==
+   ================================== */
+
+/* การ์ดสรุปตัวเลข (KPI) */
+.kpi-card {
+    text-align: center;
+    background: linear-gradient(135deg, #007bff, #0056b3); /* สีพื้นฐาน */
+    color: white;
+    padding: 40px 20px;
+}
+
+.kpi-number {
+    font-size: 3.5em;
+    font-weight: 700;
+    margin: 0;
+}
+
+.kpi-label {
+    font-size: 1.4em;
+    margin: 5px 0 0;
+    opacity: 0.9;
+}
+
+/* กล่องแสดงข้อเสนอแนะ */
+.suggestions-list {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #e0e0e0;
+    background-color: #f9f9f9;
+    padding: 8px 15px;
+    border-radius: 8px;
+}
+
+.suggestions-list p {
+    background-color: #eaf3ff; /* สีพื้นฐาน */
+    padding: 12px;
+    border-left: 5px solid #007bff; /* สีพื้นฐาน */
+    margin: 12px 0;
+    border-radius: 4px;
+    line-height: 1.6;
+}
+
+/* ==================================
+   ==      RESPONSIVE DESIGN       ==
+   ================================== */
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 15px;
+    }
+    
+    .grid-container {
+        grid-template-columns: 1fr; /* บนจอเล็กให้แสดง 1 คอลัมน์ */
+    }
+
+    .header-intro h1 {
+        font-size: 1.8em;
+    }
+
+    .navbar a {
+        font-size: 1em;
+        padding: 8px 15px;
+    }
+}
+.page-wrapper {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 25px;
+    border: 1px solid #dee2e6; /* ปรับเส้นขอบให้อ่อนลง */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* ==================================
+   ==        THEME OVERRIDES       ==
+   ================================== */
+
+/* Theme: Alumni (Green) */
+.theme-alumni .header-intro,
+.theme-alumni .kpi-card {
+    background: linear-gradient(90deg, #28a745, #218838);
+}
+.theme-alumni .navbar a {
+    color: #218838;
+    border-color: #28a745;
+}
+.theme-alumni .navbar a:hover {
+    background-color: #28a745;
+    box-shadow: 0 4px 10px rgba(40, 167, 69, 0.3);
+}
+.theme-alumni .suggestions-list p {
+    background-color: #eafaf1;
+    border-left-color: #28a745;
+}
+
+/* Theme: Company (Dark Blue) */
+.theme-company .header-intro,
+.theme-company .kpi-card {
+    background: linear-gradient(90deg, #005a9c, #004080);
+}
+.theme-company .navbar a {
+    color: #004080;
+    border-color: #005a9c;
+}
+.theme-company .navbar a:hover {
+    background-color: #005a9c;
+    box-shadow: 0 4px 10px rgba(0, 90, 156, 0.3);
+}
+.theme-company .suggestions-list p {
+    background-color: #e6f0f7;
+    border-left-color: #005a9c;
+}
+
+/* Theme: student (Dark Gray) */
+.theme-student .header-intro,
+.theme-student .kpi-card {
+    background: linear-gradient(90deg, #333, #555); /* Dark gray gradient */
+    color: #eee; /* Light text for readability */
+}
+
+.theme-student .navbar a {
+    color: #ccc; /* Light gray text */
+    border-color: #666; /* Darker border for contrast */
+    background-color: #444; /* Dark gray background */
+}
+
+.theme-student .navbar a:hover {
+    background-color: #666; /* Slightly lighter gray on hover */
+    color: #fff; /* White text on hover */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    border-color: #888;
+}
+
+.theme-student .suggestions-list p {
+    background-color: #4a4a4a; /* Dark gray background for suggestions */
+    border-left-color: #888; /* Lighter gray border on the left side */
+    color: #ddd; /* Light gray text */
+}

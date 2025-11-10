@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <title>แบบสอบถาม Stakeholders</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sarabun&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+  <div class="top-banner">
+    <img
+      src="https://ess.tak.rmutl.ac.th/student/login/images/logo-login.png"
+      alt="โลโก้มหาวิทยาลัย"
+    />
+    <div class="header-text">
+      <b id="header-line1"
+        >แบบสอบถามความพึงพอใจของผู้มีส่วนได้ส่วนเสีย (Stakeholders)</b
+      ><br />
+      <b id="header-line2"
+        >ที่มีต่อการพัฒนาคุณภาพหลักสูตรวิศวกรรมคอมพิวเตอร์</b
+      >
+    </div>
+    <nav class="hamburger-menu">
+      <input type="checkbox" id="menu-toggle" />
+      <label for="menu-toggle" class="menu-icon">&#9776;</label>
+      <div class="menu-content">
+        <a href="../dashboard-1/std_index.php">ผลการตอบแบบสอบถามนักศึกษา</a>
+        <a href="../dashboard-1/alumni_index.php">ผลการตอบแบบสอบถามศิษย์เก่า</a>
+        <a href="../dashboard-1/company_index.php">ผลการตอบแบบสอบถามสถานประกอบการ</a>
+      </div>
+    </nav>
+  </div>
+
+  <div class="container-wrapper">
+    <div class="container">
+      <h1>กรุณาเลือกบทบาทของคุณเพื่อดำเนินการต่อ</h1>
+      <div class="role-column">
+        <div
+          class="role-card"
+          onclick="window.location.href='student_form.html'"
+        >
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/1048/1048949.png"
+            alt="นักศึกษา"
+          />
+          <p class="role-title"><strong>นักศึกษา</strong></p>
+          <span class="role-desc">สำหรับผู้ที่กำลังจะเข้าเรียนในหลักสูตร</span>
+        </div>
+
+        <div
+          class="role-card"
+          onclick="window.location.href='company_form.html'"
+        >
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+            alt="สถานประกอบการ"
+          />
+          <p class="role-title"><strong>สถานประกอบการ</strong></p>
+          <span class="role-desc">องค์กรที่ร่วมพัฒนาหลักสูตร</span>
+        </div>
+
+        <div
+          class="role-card"
+          onclick="window.location.href='alumni_form.html'"
+        >
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/921/921347.png"
+            alt="ศิษย์เก่า"
+          />
+          <p class="role-title"><strong>ศิษย์เก่า</strong></p>
+          <span class="role-desc">ผู้สำเร็จการศึกษาจากหลักสูตรนี้</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="footer">
+    <p>
+      © 2025 มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา ตาก |
+      <a href="tel:055123456" style="color: white; text-decoration: underline"
+        >โทร. 055-123-456</a
+      >
+      |
+      <a
+        href="mailto:info@tak.rmutl.ac.th"
+        style="color: white; text-decoration: underline"
+        >อีเมล: info@tak.rmutl.ac.th</a
+      >
+    </p>
+  </footer>
+</body>
+</html>

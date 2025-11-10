@@ -1,0 +1,452 @@
+<?php
+// ========== 1. ตั้งค่าการเชื่อมต่อฐานข้อมูล ==========
+require '../api-DB/conn.php';
+// ========== 2. ดึงข้อมูลและประมวลผล ==========
+
+// --- ภาพรวม ---
+$total_responses_result = $conn->query("SELECT COUNT(response_id) as total FROM student_survey_responses");
+$total_responses = $total_responses_result->fetch_assoc()['total'];
+
+// --- ข้อมูลทั่วไป (ตอนที่ 1) ---
+// เพศ (กราฟวงกลม)
+$gender_result = $conn->query("SELECT gender, COUNT(response_id) as count FROM student_survey_responses GROUP BY gender ORDER BY count DESC");
+$gender_data = ['labels' => [], 'counts' => []];
+while ($row = $gender_result->fetch_assoc()) {
+    $gender_data['labels'][] = $row['gender'];
+    $gender_data['counts'][] = $row['count'];
+}
+
+// ระดับการศึกษา (กราฟแท่ง)
+$edu_result = $conn->query("SELECT education_level, COUNT(response_id) as count FROM student_survey_responses GROUP BY education_level ORDER BY count DESC");
+$edu_data = ['labels' => [], 'counts' => []];
+while ($row = $edu_result->fetch_assoc()) {
+    $edu_data['labels'][] = $row['education_level'];
+    $edu_data['counts'][] = $row['count'];
+}
+
+// --- ค่าเฉลี่ยความคาดหวัง (ตอนที่ 2) ---
+// กำหนดกลุ่มคำถามและชื่อเต็ม
+$question_groups = [
+    'factor' => [
+        "factor_1" => "ชื่อเสียงของมหาวิทยาลัย",
+        "factor_2" => "ที่ตั้งของมหาวิทยาลัย",
+        "factor_3" => "การประชาสัมพันธ์จากมหาวิทยาลัย คณะ หลักสูตร",
+        "factor_4" => "หลักสูตรมีความทันสมัย",
+        "factor_5" => "การจัดการเรียนการสอนได้มาตรฐาน",
+        "factor_6" => "จำนวนผู้สำเร็จการศึกษาได้งานทำสูง",
+        "factor_7" => "ค่าใช้จ่ายในการศึกษามีความเหมาะสม",
+        "factor_8" => "การให้โควตา",
+        "factor_9" => "มีบุคคลที่ประทับใจ (Idol) เป็นศิษย์เก่า",
+        "factor_10" => "ได้รับคำแนะนำจากผู้ปกครอง/เพื่อน/รุ่นพี่/ครูแนะแนว"
+    ],
+    'course' => [
+        "course_1" => "หลักสูตรมีความสอดคล้องกับความต้องการของตลาดแรงงาน",
+        "course_2" => "มีกิจกรรมเสริมหลักสูตรฯ ที่เป็นประโยชน์ต่อนักศึกษา",
+        "course_3" => "มีกิจกรรมการเรียนการสอนที่ส่งเสริมนักศึกษาด้านคุณธรรมจริยธรรม และทักษะที่จำเป็นต่อการเรียนรู้"
+    ],
+    'teacher' => [
+        "teacher_1" => "อาจารย์มีประสบการณ์ ความรู้ในเนื้อหาวิชาที่สอนเป็นอย่างดี",
+        "teacher_2" => "สามารถถ่ายทอดความรู้ และใช้สื่ออุปกรณ์การสอนได้อย่างเหมาะสม",
+        "teacher_3" => "อาจารย์เน้นการเรียนการสอนที่ให้นักศึกษาได้ฝึกปฏิบัติจริง"
+    ],
+    'service' => [
+        "service_1" => "มีอาคารเรียน ห้องเรียน ห้องปฏิบัติการ เพียงพอ",
+        "service_2" => "มีสภาพแวดล้อม อาคารสถานที่ ที่เหมาะสมต่อการเรียนรู้",
+        "service_3" => "มีเครื่องคอมพิวเตอร์ที่ใช้ในการจัดการเรียนการสอนและการสืบค้นข้อมูลได้อย่างทั่วถึงและมีประสิทธิภาพ",
+        "service_4" => "การให้บริการระบบเครือข่ายอินเทอร์เน็ตและระบบ Wi-Fi ได้อย่างทั่วถึงและมีประสิทธิภาพ",
+        "service_5" => "ความทันสมัยของอุปกรณ์ในห้องปฏิบัติการ"
+    ],
+    'skill' => [
+        "skill_1" => "การเขียนโปรแกรม (Programming)",
+        "skill_2" => "ปัญญาประดิษฐ์และการเรียนรู้ของเครื่อง (AI and Machine Learning)",
+        "skill_3" => "วิทยาการข้อมูลและการวิเคราะห์ข้อมูล (Data Science and Data Analytics)",
+        "skill_4" => "การสร้างและดูแลระบบเครือข่ายคอมพิวเตอร์",
+        "skill_5" => "การพัฒนาและควบคุมอุปกรณ์ IoT",
+        "skill_6" => "การแก้ปัญหาอย่างเป็นระบบ",
+        "skill_7" => "การทำงานเป็นทีม",
+        "skill_8" => "การสื่อสารและการนำเสนอ"
+    ],
+    'career' => [
+        "career_1" => "ต้องการศึกษาต่อในระดับที่สูงขึ้น",
+        "career_2" => "ต้องการทำงานในหน่วยงานของรัฐ",
+        "career_3" => "ต้องการทำงานในหน่วยงานของเอกชน"
+    ]
+];
+
+$avg_selects = [];
+foreach ($question_groups as $group_name => $questions_map) {
+    foreach (array_keys($questions_map) as $col_name) {
+        $avg_selects[] = "AVG({$col_name}) as avg_{$col_name}";
+    }
+}
+
+$avg_sql = "SELECT " . implode(", ", $avg_selects) . " FROM student_survey_responses";
+$avg_result = $conn->query($avg_sql);
+$averages = $avg_result->fetch_assoc();
+
+$chart_data_averages = [];
+foreach ($question_groups as $group_name => $questions_map) {
+    $chart_data_averages[$group_name]['labels'] = array_values($questions_map); // ใช้ชื่อเต็มของคำถาม
+    $chart_data_averages[$group_name]['scores'] = [];
+    foreach (array_keys($questions_map) as $col_name) {
+        $chart_data_averages[$group_name]['scores'][] = round($averages["avg_{$col_name}"], 2);
+    }
+}
+
+// --- ความคาดหวังเพิ่มเติม (ตอนที่ 3) ---
+$expectations_result = $conn->query("SELECT additional_expectations FROM student_survey_responses WHERE additional_expectations IS NOT NULL AND additional_expectations != '' ORDER BY created_at DESC");
+
+$conn->close();
+?>
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard สรุปผลแบบสอบถาม</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1,
+        h2 {
+            color: #0056b3;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+            /* เพิ่มระยะห่างด้านล่าง */
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+
+        .kpi-card {
+            text-align: center;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 30px 20px;
+            display: flex;
+            /* ใช้ flexbox จัดกลาง */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .kpi-number {
+            font-size: 3.5em;
+            /* ทำให้ใหญ่ขึ้น */
+            font-weight: 700;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .kpi-label {
+            font-size: 1.4em;
+            /* ทำให้ใหญ่ขึ้น */
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .expectations-list {
+            max-height: 400px;
+            /* เพิ่มความสูง */
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            background-color: #fcfcfc;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .expectations-list p {
+            background-color: #f0f8ff;
+            /* สีพื้นหลังอ่อนๆ */
+            padding: 10px;
+            border-left: 4px solid #007bff;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        canvas {
+            max-height: 300px;
+            /* กำหนดความสูงสูงสุดของกราฟ */
+            width: 100% !important;
+            /* ให้กราฟเต็มความกว้างของการ์ด */
+            height: auto !important;
+            /* ปรับความสูงอัตโนมัติ */
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>📊 Dashboard สรุปผลแบบสอบถาม</h1>
+        <p style="text-align: center; color: #555; font-size: 1.1em;">สรุปข้อมูลความพึงพอใจหลักสูตร วศ.บ.วิศวกรรมคอมพิวเตอร์</p>
+
+        <div class="grid-container">
+            <div class="card kpi-card full-width">
+                <p class="kpi-number"><?php echo $total_responses; ?></p>
+                <p class="kpi-label">จำนวนผู้ตอบแบบสอบถามทั้งหมด</p>
+            </div>
+
+            <div class="card">
+                <h2>เพศของผู้ตอบ</h2>
+                <canvas id="genderChart"></canvas>
+            </div>
+            <div class="card">
+                <h2>ระดับการศึกษา</h2>
+                <canvas id="educationChart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid-container">
+            <div class="card full-width">
+                <h2>คะแนนเฉลี่ย: ปัจจัยที่มีผลต่อการเลือกเรียน (เต็ม 5)</h2>
+                <canvas id="factorChart"></canvas>
+            </div>
+            <div class="card full-width">
+                <h2>คะแนนเฉลี่ย: ความคาดหวังต่อหลักสูตร (เต็ม 5)</h2>
+                <canvas id="courseChart"></canvas>
+            </div>
+            <div class="card full-width">
+                <h2>คะแนนเฉลี่ย: ความคาดหวังต่ออาจารย์ผู้สอน (เต็ม 5)</h2>
+                <canvas id="teacherChart"></canvas>
+            </div>
+            <div class="card full-width">
+                <h2>คะแนนเฉลี่ย: ความคาดหวังต่อการให้บริการทางการศึกษา (เต็ม 5)</h2>
+                <canvas id="serviceChart"></canvas>
+            </div>
+            <div class="card full-width">
+                <h2>คะแนนเฉลี่ย: ความคาดหวังด้านทักษะที่จะได้รับ (เต็ม 5)</h2>
+                <canvas id="skillChart"></canvas>
+            </div>
+            <div class="card full-width">
+                <h2>คะแนนเฉลี่ย: ความคาดหวังด้านการศึกษาต่อ/ได้งานทำ (เต็ม 5)</h2>
+                <canvas id="careerChart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid-container">
+            <div class="card full-width">
+                <h2>ตอนที่ 3: ความคาดหวังเพิ่มเติม</h2>
+                <div class="expectations-list">
+                    <?php
+                    if ($expectations_result->num_rows > 0) {
+                        while ($row = $expectations_result->fetch_assoc()) {
+                            echo "<p>" . nl2br(htmlspecialchars($row['additional_expectations'])) . "</p>"; // nl2br เพื่อขึ้นบรรทัดใหม่
+                        }
+                    } else {
+                        echo "<p>ยังไม่มีข้อมูลความคาดหวังเพิ่มเติม</p>";
+                    }
+                    ?>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ฟังก์ชันสร้างสีแบบสุ่มแต่ดูดีสำหรับกราฟ
+        const generateColors = (numColors) => {
+            const colors = [];
+            const baseHue = 200; // เริ่มต้นที่โทนสีฟ้า
+            for (let i = 0; i < numColors; i++) {
+                const hue = (baseHue + (i * 50)) % 360; // ปรับ hue เล็กน้อย
+                const lightness = 60 - (i % 3) * 5; // ปรับความสว่างเล็กน้อย
+                colors.push(`hsla(${hue}, 70%, ${lightness}%, 0.8)`);
+            }
+            return colors;
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // กราฟเพศ (Pie Chart)
+            const genderCtx = document.getElementById('genderChart').getContext('2d');
+            new Chart(genderCtx, {
+                type: 'pie',
+                data: {
+                    labels: <?php echo json_encode($gender_data['labels'] ?? []); ?>,
+                    datasets: [{
+                        data: <?php echo json_encode($gender_data['counts'] ?? []); ?>,
+                        backgroundColor: generateColors(<?php echo count($gender_data['labels'] ?? []); ?>),
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(tooltipItem) {
+                                    let label = tooltipItem.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    const value = tooltipItem.raw;
+                                    const total = tooltipItem.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(2);
+                                    return label + value + ' คน (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // กราฟระดับการศึกษา (Bar Chart - แนวตั้ง)
+            const educationCtx = document.getElementById('educationChart').getContext('2d');
+            new Chart(educationCtx, {
+                type: 'bar', // เปลี่ยนเป็น bar chart
+                data: {
+                    labels: <?php echo json_encode($edu_data['labels'] ?? []); ?>,
+                    datasets: [{
+                        label: 'จำนวนคน',
+                        data: <?php echo json_encode($edu_data['counts'] ?? []); ?>,
+                        backgroundColor: generateColors(<?php echo count($edu_data['labels'] ?? []); ?>),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1 // ให้แสดงค่าเต็มเท่านั้น
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false // ซ่อน legend "จำนวนคน"
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(tooltipItem) {
+                                    return tooltipItem.dataset.label + ': ' + tooltipItem.raw + ' คน';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // --- กราฟคะแนนเฉลี่ย (Horizontal Bar Chart) ---
+            const ratingChartOptions = {
+                indexAxis: 'y', // ทำให้เป็นกราฟแท่งแนวนอน
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 5, // กำหนดค่าสูงสุดของแกน X ที่ 5
+                        ticks: {
+                            stepSize: 1 // ให้แสดงค่าเต็ม 0-5
+                        }
+                    },
+                    y: {
+                        // สำหรับคำถามที่ข้อความยาว ให้ตัดคำ
+                        ticks: {
+                            autoSkip: false,
+                            maxRotation: 0,
+                            minRotation: 0,
+                            callback: function(value, index, values) {
+                                const label = this.getLabelForValue(value);
+                                if (label.length > 30) { // หากยาวเกิน 30 ตัวอักษร
+                                    const words = label.split(' ');
+                                    let lines = [];
+                                    let currentLine = '';
+
+                                    words.forEach(word => {
+                                        if ((currentLine + ' ' + word).length < 30) {
+                                            currentLine += (currentLine ? ' ' : '') + word;
+                                        } else {
+                                            lines.push(currentLine);
+                                            currentLine = word;
+                                        }
+                                    });
+                                    lines.push(currentLine);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false // ซ่อนป้ายกำกับ dataset
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return 'คะแนนเฉลี่ย: ' + tooltipItem.raw.toFixed(2);
+                            }
+                        }
+                    }
+                }
+            };
+
+            // ฟังก์ชันสร้างกราฟแท่งแนวนอนสำหรับคะแนนเฉลี่ย
+            const createHorizontalBarChart = (canvasId, chartData) => {
+                const ctx = document.getElementById(canvasId).getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: 'คะแนนเฉลี่ย',
+                            data: chartData.scores,
+                            backgroundColor: generateColors(chartData.labels.length)
+                        }]
+                    },
+                    options: ratingChartOptions
+                });
+            };
+
+            // สร้างกราฟสำหรับแต่ละกลุ่มคำถามคะแนนเฉลี่ย
+            createHorizontalBarChart('factorChart', <?php echo json_encode($chart_data_averages['factor']); ?>);
+            createHorizontalBarChart('courseChart', <?php echo json_encode($chart_data_averages['course']); ?>);
+            createHorizontalBarChart('teacherChart', <?php echo json_encode($chart_data_averages['teacher']); ?>);
+            createHorizontalBarChart('serviceChart', <?php echo json_encode($chart_data_averages['service']); ?>);
+            createHorizontalBarChart('skillChart', <?php echo json_encode($chart_data_averages['skill']); ?>);
+            createHorizontalBarChart('careerChart', <?php echo json_encode($chart_data_averages['career']); ?>);
+
+        });
+    </script>
+
+</body>
+
+</html>

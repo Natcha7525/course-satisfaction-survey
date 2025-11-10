@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <title>แบบสอบถามความพึงพอใจหลักสูตร วศ.บ.วิศวกรรมคอมพิวเตอร์</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="survey.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+
+        /* --- Grid Layout for Options --- */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .options-grid label {
+            display: flex;
+            align-items: center;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+        .options-grid label:hover {
+            background-color: #f0f8ff;
+        }
+        .options-grid input[type="radio"],
+        .options-grid input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        .other-input {
+            display: none; /* Hide by default */
+            margin-top: 10px;
+        }
+        .other-input input[type="text"]{
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        /* --- Rating Scale --- */
+        .rating-row { margin-bottom: 15px; }
+        .rating-row > span { display: block; margin-bottom: 5px; }
+        .rating-scale {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            border: 1px solid #eee;
+            padding: 10px 0;
+            border-radius: 5px;
+        }
+        .rating-scale > div { flex: 1; padding: 0 5px; }
+        .rating-scale input[type="radio"] { display: none; }
+        .rating-scale .rating-label { cursor: pointer; }
+        .rating-scale .fa-solid { color: #ccc; transition: transform 0.2s; }
+        .rating-scale input[type="radio"]:hover + .rating-label i { transform: scale(1.2); }
+        input[type="radio"]:checked + .rating-label .fa-face-grin-stars { color: #4caf50; }
+        input[type="radio"]:checked + .rating-label .fa-face-smile { color: #8bc34a; }
+        input[type="radio"]:checked + .rating-label .fa-face-meh { color: #ffc107; }
+        input[type="radio"]:checked + .rating-label .fa-face-frown { color: #ff9800; }
+        input[type="radio"]:checked + .rating-label .fa-face-sad-tear { color: #f44336; }
+
+        /* --- Textarea and Button --- */
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s;
+        }
+        .submit-btn:hover { background-color: #0056b3; }
+
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>แบบสอบถามความพึงพอใจหลักสูตร วศ.บ.วิศวกรรมคอมพิวเตอร์</h1>
+    <p style="text-align: center;">มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา ตาก</p>
+
+    <form id="surveyForm" action="../api-DB/submit_company.php" method="POST" onsubmit="return validateForm()">
+        
+        <div class="section">
+            <h2>ตอนที่ 1: ข้อมูลทั่วไป</h2>
+            <label class="question-title">1. เพศ:</label>
+            <div class="options-grid">
+                <label><input type="radio" name="gender" value="ชาย" required> ชาย</label>
+                <label><input type="radio" name="gender" value="หญิง"> หญิง</label>
+                <label><input type="radio" name="gender" value="เพศทางเลือก"> เพศทางเลือก</label>
+            </div>
+
+            <label class="question-title">2. ช่วงอายุ:</label>
+            <div class="options-grid">
+                <label><input type="radio" name="age" value="ต่ำกว่า 21 ปี" required> ต่ำกว่า 21 ปี</label>
+                <label><input type="radio" name="age" value="21-30 ปี"> 21 - 30 ปี</label>
+                <label><input type="radio" name="age" value="31-40 ปี"> 31 - 40 ปี</label>
+                <label><input type="radio" name="age" value="41-50 ปี"> 41 - 50 ปี</label>
+                <label><input type="radio" name="age" value="51-60 ปี"> 51 - 60 ปี</label>
+                <label><input type="radio" name="age" value="มากกว่า 60 ปี"> มากกว่า 60 ปี</label>
+            </div>
+            
+            <label class="question-title">3. ระดับการศึกษา:</label>
+            <div class="options-grid">
+                <label><input type="radio" name="education" value="ต่ำกว่าปริญญาตรี" required> ต่ำกว่าระดับปริญญาตรี</label>
+                <label><input type="radio" name="education" value="ปริญญาตรี"> ปริญญาตรี</label>
+                <label><input type="radio" name="education" value="ปริญญาโท"> ปริญญาโท</label>
+                <label><input type="radio" name="education" value="ปริญญาเอก"> ปริญญาเอก</label>
+            </div>
+
+            <label class="question-title">4. อาชีพ:</label>
+            <div class="options-grid">
+                <label><input type="radio" name="career" value="เจ้าของธุรกิจ" required> เจ้าของธุรกิจ/ธุรกิจส่วนตัว</label>
+                <label><input type="radio" name="career" value="รับราชการ"> รับราชการ/พนักงานราชการ</label>
+                <label><input type="radio" name="career" value="บริษัทเอกชน"> พนักงานบริษัทเอกชน</label>
+                <label><input type="radio" name="career" value="รัฐวิสาหกิจ"> พนักงานรัฐวิสาหกิจ</label>
+                <label><input type="radio" name="career" value="อื่นๆ" onclick="toggleOtherInput(this, 'career-other')"> อื่นๆ</label>
+            </div>
+            <div id="career-other" class="other-input">
+                <input type="text" name="career_other_text" placeholder="โปรดระบุอาชีพ">
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>ตอนที่ 2: ลักษณะของนักศึกษา</h2>
+            <h3>1. จุดเด่นของนักศึกษา (เลือกได้หลายข้อ)</h3>
+            <div class="options-grid">
+                <label><input type="checkbox" name="strengths[]" value="ทักษะด้านวิชาชีพ"> ทักษะด้านวิชาชีพ</label>
+                <label><input type="checkbox" name="strengths[]" value="ความรู้ทางทฤษฎี"> ความรู้ทางทฤษฎี</label>
+                <label><input type="checkbox" name="strengths[]" value="ทักษะด้านการปฏิบัติ"> ทักษะด้านการปฏิบัติ</label>
+                <label><input type="checkbox" name="strengths[]" value="ทักษะด้านเทคโนโลยีสารสนเทศ"> ทักษะด้านเทคโนโลยีสารสนเทศ</label>
+                <label><input type="checkbox" name="strengths[]" value="ทักษะด้านการสื่อสาร"> ทักษะด้านการสื่อสาร</label>
+                <label><input type="checkbox" name="strengths[]" value="ความสามารถในการคิดวิเคราะห์"> ความสามารถในการคิดวิเคราะห์</label>
+                <label><input type="checkbox" name="strengths[]" value="ความสามารถในการทำงานร่วมกับผู้อื่น"> ทำงานร่วมกับผู้อื่น</label>
+                <label><input type="checkbox" name="strengths[]" value="ความสามารถในการบริหารจัดการ"> การบริหารจัดการ</label>
+                <label><input type="checkbox" name="strengths[]" value="ความสามารถในการพัฒนาตนเอง"> การพัฒนาตนเอง</label>
+                <label><input type="checkbox" name="strengths[]" value="มีคุณธรรม จริยธรรม"> มีคุณธรรม จริยธรรม</label>
+                <label><input type="checkbox" name="strengths[]" value="มีวินัย ตรงต่อเวลา"> มีวินัย ตรงต่อเวลา</label>
+                <label><input type="checkbox" name="strengths[]" value="ขยัน อดทน"> ขยัน อดทน</label>
+                <label><input type="checkbox" name="strengths[]" value="อื่นๆ" onclick="toggleOtherInput(this, 'strengths-other')"> อื่นๆ</label>
+            </div>
+            <div id="strengths-other" class="other-input">
+                <input type="text" name="strengths_other_text" placeholder="โปรดระบุจุดเด่นอื่นๆ">
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>ตอนที่ 3: ความคิดเห็นเกี่ยวกับหลักสูตร</h2>
+            <h3>เนื้อหาหลักสูตร</h3>
+            <div id="factor-rows"></div>
+            <h3>ความคาดหวังที่มีต่อหลักสูตร</h3>
+            <div id="expect-course-rows"></div>
+        </div>
+        
+        <div class="section">
+            <h2>ตอนที่ 4: ความต้องการของผู้มีส่วนได้ส่วนเสีย</h2>
+            <h3>1. ทักษะ Soft skills ที่บัณฑิตควรมี (ตอบได้มากกว่า 1 ข้อ)</h3>
+            <div class="options-grid">
+                 <label><input type="checkbox" name="soft_skills[]" value="ทักษะการสื่อสาร"> ทักษะการสื่อสาร</label>
+                 <label><input type="checkbox" name="soft_skills[]" value="ความเป็นผู้นำ"> ความเป็นผู้นำ</label>
+                 <label><input type="checkbox" name="soft_skills[]" value="ความกล้าแสดงออก"> ความกล้าแสดงออก</label>
+                 <label><input type="checkbox" name="soft_skills[]" value="การทำงานเป็นทีม"> การทำงานเป็นทีม</label>
+                 <label><input type="checkbox" name="soft_skills[]" value="ทักษะการเรียนรู้ด้วยตนเอง"> การเรียนรู้ด้วยตนเอง</label>
+                 <label><input type="checkbox" name="soft_skills[]" value="ทักษะการแก้ปัญหา"> การแก้ปัญหา</label>
+                 <label><input type="checkbox" name="soft_skills[]" value="ทักษะการวางแผนและจัดการเวลา"> การวางแผนและจัดการเวลา</label>
+                 <label><input type="checkbox" name="soft_skills[]" value="ทักษะการเขียนรายงาน"> การเขียนรายงาน</label>
+                 <label><input type="checkbox" name="soft_skills[]" value="อื่นๆ" onclick="toggleOtherInput(this, 'soft-skills-other')"> อื่นๆ</label>
+            </div>
+            <div id="soft-skills-other" class="other-input">
+                <input type="text" name="soft_skills_other_text" placeholder="โปรดระบุทักษะ Soft skills อื่นๆ">
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>ตอนที่ 5: ความคาดหวังเพิ่มเติม</h2>
+            <label for="expectation" class="question-title">โปรดระบุความคาดหวังของคุณต่อหลักสูตร:</label>
+            <textarea id="expectation" name="expectation" rows="4"></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">ส่งแบบสอบถาม</button>
+    </form>
+</div>
+
+<script>
+    // --- Function to toggle 'Other' text input visibility ---
+    function toggleOtherInput(checkbox, targetId) {
+        const targetElement = document.getElementById(targetId);
+        if (targetElement) {
+            targetElement.style.display = checkbox.checked ? 'block' : 'none';
+        }
+    }
+
+    const ratingGroups = [
+      {
+        id: "factor-rows",
+        name: "factor",
+        items: [
+          "ความทันสมัยของเนื้อหารายวิชา",
+          "เนื้อหาวิชาที่เรียนตรงกับความต้องการของตลาดแรงงาน",
+          "การบูรณาการความรู้ทางทฤษฎีและปฏิบัติ",
+          "ความทันสมัยของเทคโนโลยีและเครื่องมือที่ใช้ในการเรียนการสอน",
+        ],
+      },
+      {
+        id: "expect-course-rows",
+        name: "course",
+        items: [
+          "นักศึกษามีความรู้ความสามารถตรงตามมาตรฐานวิชาชีพ",
+          "นักศึกษาสามารถนำความรู้ไปประยุกต์ใช้ในการทำงานได้จริง",
+        ],
+      },
+    ];
+
+    function renderRatingRows() {
+      ratingGroups.forEach((group) => {
+        const container = document.getElementById(group.id);
+        if (!container) return; // Exit if container not found
+        group.items.forEach((text, i) => {
+          container.innerHTML += `
+            <div class="rating-row" data-question-text="${text}">
+              <span>${i + 1}. ${text}</span>
+              <div class="rating-scale">
+                ${[5, 4, 3, 2, 1]
+                  .map((val) => {
+                    const ratingName = group.name + (i + 1);
+                    const ratingId = `${ratingName}_${val}`;
+                    const ratingLabels = ["มากที่สุด", "มาก", "ปานกลาง", "น้อย", "น้อยที่สุด"];
+                    const ratingIcons = ["grin-stars", "smile", "meh", "frown", "sad-tear"];
+                    const ratingLabel = ratingLabels[5 - val];
+                    const ratingIcon = ratingIcons[5 - val];
+                    return `
+                      <div>
+                        <input type="radio" id="${ratingId}" name="${ratingName}" value="${val}" required />
+                        <label for="${ratingId}" class="rating-label" title="${ratingLabel}">
+                          <i class="fa-solid fa-face-${ratingIcon} fa-2x"></i><br />${ratingLabel}
+                        </label>
+                      </div>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          `;
+        });
+      });
+    }
+    renderRatingRows();
+
+    function validateForm() {
+      // 1. ตรวจสอบ Radio button groups
+      const radioGroups = ['gender', 'age', 'education', 'career'];
+      for (let name of radioGroups) {
+          if (!document.querySelector(`input[name="${name}"]:checked`)) {
+              alert(`กรุณาเลือกคำตอบในตอนที่ 1: ข้อ "${name}"`);
+              document.querySelector(`input[name="${name}"]`).focus();
+              return false;
+          }
+      }
+
+      // 2. ตรวจสอบ Rating questions
+      for (let group of ratingGroups) {
+        for (let i = 1; i <= group.items.length; i++) {
+          const ratingName = group.name + i;
+          if (!document.querySelector(`input[name="${ratingName}"]:checked`)) {
+            const questionText = group.items[i - 1];
+            alert(`กรุณาให้คะแนน: ${questionText}`);
+            const rowElement = document.querySelector(`#${group.id} .rating-row:nth-child(${i})`);
+            if (rowElement) {
+              rowElement.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            return false;
+          }
+        }
+      }
+      
+      // ถ้าผ่านทั้งหมด
+      alert("กำลังส่งข้อมูล...");
+      return true; // อนุญาตให้ส่งฟอร์ม
+    }
+</script>
+</body>
+</html>
